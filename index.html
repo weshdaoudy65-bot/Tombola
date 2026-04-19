@@ -4,1108 +4,1118 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TombolaGold — Tentez votre chance</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --gold: #D4AF37;
-    --gold-light: #F5D882;
-    --gold-dark: #A07C10;
-    --bg: #0B0B0F;
-    --surface: #14141A;
-    --surface2: #1E1E28;
-    --border: rgba(212,175,55,0.2);
-    --text: #F0EDE4;
-    --text-muted: #7A7870;
-    --green: #27AE60;
-    --red: #E74C3C;
-    --orange: #FF6B35;
-  }
+:root {
+  --gold: #D4AF37; --gold-light: #F5D882; --gold-dark: #A07C10;
+  --bg: #080810; --surface: #11111A; --surface2: #1A1A26; --surface3: #22222F;
+  --border: rgba(212,175,55,0.18); --border2: rgba(255,255,255,0.06);
+  --text: #F0EDE4; --muted: #6A6870;
+  --green: #2ECC71; --red: #E74C3C; --orange: #FF6B35; --blue: #3498DB;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+/* BG */
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(212,175,55,0.07),transparent),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(212,175,55,0.05),transparent);pointer-events:none;z-index:0;}
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+/* SCREENS */
+.screen{display:none;position:relative;z-index:1;}
+.screen.active{display:block;}
+#auth-screen.active{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
 
-  /* ─── NOISE TEXTURE OVERLAY ─── */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 0;
-  }
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border2);background:rgba(8,8,16,0.9);backdrop-filter:blur(16px);position:sticky;top:0;z-index:100;}
+.logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
 
-  /* ─── ANIMATED GOLD ORBS BACKGROUND ─── */
-  .bg-orbs {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    overflow: hidden;
-  }
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.12;
-    animation: drift 20s ease-in-out infinite;
-  }
-  .orb-1 { width: 500px; height: 500px; background: var(--gold); top: -10%; left: -10%; animation-delay: 0s; }
-  .orb-2 { width: 350px; height: 350px; background: var(--gold-light); bottom: 10%; right: -5%; animation-delay: -8s; }
-  .orb-3 { width: 250px; height: 250px; background: var(--gold-dark); top: 50%; left: 40%; animation-delay: -14s; }
-  @keyframes drift {
-    0%,100% { transform: translate(0,0) scale(1); }
-    33% { transform: translate(30px,-30px) scale(1.05); }
-    66% { transform: translate(-20px,20px) scale(0.95); }
-  }
+/* AUTH */
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:44px 36px;width:100%;max-width:420px;box-shadow:0 40px 100px rgba(0,0,0,0.7);}
+.auth-logo{text-align:center;font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.auth-sub{text-align:center;color:var(--muted);font-size:0.88rem;margin-bottom:32px;}
+.tabs{display:flex;gap:4px;background:var(--surface2);border-radius:14px;padding:4px;margin-bottom:24px;}
+.tab{flex:1;text-align:center;padding:11px;border-radius:10px;border:none;background:none;color:var(--muted);font-family:inherit;font-size:0.88rem;cursor:pointer;transition:all .2s;}
+.tab.active{background:var(--gold);color:var(--bg);font-weight:700;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:0.75rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.8px;}
+.field input,.field select{width:100%;padding:13px 15px;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font-family:inherit;font-size:.93rem;transition:border-color .2s;outline:none;}
+.field input:focus,.field select:focus{border-color:var(--gold);}
+.field select{cursor:pointer;}
+.field select option{background:var(--surface2);}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--bg);font-family:inherit;font-size:.97rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:6px;letter-spacing:.3px;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(212,175,55,.35);}
+.btn:active{transform:translateY(0);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted);}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.err{color:var(--red);font-size:.8rem;margin-top:8px;display:none;}
+.err.show{display:block;}
+.suc{color:var(--green);font-size:.8rem;margin-top:8px;display:none;}
+.suc.show{display:block;}
+.admin-link{display:block;text-align:center;color:var(--muted);font-size:.78rem;margin-top:14px;cursor:pointer;background:none;border:none;font-family:inherit;text-decoration:underline;text-underline-offset:3px;}
 
-  /* ─── SCREENS ─── */
-  .screen { display: none; position: relative; z-index: 1; }
-  .screen.active { display: block; }
+/* HOME */
+.hero{text-align:center;padding:52px 20px 32px;}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(212,175,55,.08);border:1px solid var(--border);border-radius:100px;padding:6px 16px;font-size:.75rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin-bottom:18px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,6vw,3.6rem);font-weight:900;line-height:1.1;margin-bottom:14px;}
+.hero h1 em{font-style:italic;background:linear-gradient(135deg,var(--gold),var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{color:var(--muted);font-size:.95rem;max-width:380px;margin:0 auto 28px;line-height:1.7;}
 
-  /* ─── TOP BAR ─── */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 24px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(11,11,15,0.8);
-    backdrop-filter: blur(12px);
-    position: sticky; top: 0; z-index: 100;
-  }
-  .logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.5rem; font-weight: 900;
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    letter-spacing: 1px;
-  }
-  .logo span { font-weight: 400; }
-  .user-badge {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--surface2); border-radius: 40px; padding: 6px 14px 6px 6px;
-    border: 1px solid var(--border); font-size: 0.82rem; cursor: pointer;
-  }
-  .avatar {
-    width: 30px; height: 30px; background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-    border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 0.7rem; font-weight: 700; color: var(--bg);
-  }
+/* COUNTDOWN */
+.countdown{display:flex;gap:12px;justify-content:center;margin-bottom:32px;}
+.cd-block{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;text-align:center;min-width:64px;}
+.cd-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--gold);line-height:1;}
+.cd-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
 
-  /* ─── AUTH SCREEN ─── */
-  #auth-screen {
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px;
-  }
-  #auth-screen.active { display: flex; }
-  .auth-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 48px 40px;
-    width: 100%; max-width: 440px;
-    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
-  }
-  .auth-logo {
-    text-align: center;
-    font-family: 'Playfair Display', serif;
-    font-size: 2.2rem; font-weight: 900;
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    margin-bottom: 6px;
-  }
-  .auth-sub { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 36px; }
-  .auth-tabs { display: flex; gap: 4px; background: var(--surface2); border-radius: 12px; padding: 4px; margin-bottom: 28px; }
-  .auth-tab {
-    flex: 1; text-align: center; padding: 10px;
-    border-radius: 9px; border: none; background: none;
-    color: var(--text-muted); font-family: inherit; font-size: 0.9rem; cursor: pointer;
-    transition: all 0.2s;
-  }
-  .auth-tab.active { background: var(--gold); color: var(--bg); font-weight: 600; }
-  .field { margin-bottom: 16px; }
-  .field label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .field input {
-    width: 100%; padding: 14px 16px;
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 12px; color: var(--text);
-    font-family: inherit; font-size: 0.95rem;
-    transition: border-color 0.2s;
-    outline: none;
-  }
-  .field input:focus { border-color: var(--gold); }
-  .btn {
-    width: 100%; padding: 15px;
-    border: none; border-radius: 12px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-    color: var(--bg); font-family: inherit; font-size: 1rem; font-weight: 700;
-    cursor: pointer; transition: all 0.2s; margin-top: 8px;
-    letter-spacing: 0.5px;
-  }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,175,55,0.35); }
-  .btn:active { transform: translateY(0); }
-  .btn-outline {
-    background: transparent; border: 1.5px solid var(--gold);
-    color: var(--gold);
-  }
-  .btn-outline:hover { background: rgba(212,175,55,0.1); }
-  .err-msg { color: var(--red); font-size: 0.82rem; margin-top: 8px; display: none; }
-  .err-msg.show { display: block; }
-  .success-msg { color: var(--green); font-size: 0.82rem; margin-top: 8px; display: none; }
-  .success-msg.show { display: block; }
+/* PRIZE */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;position:relative;overflow:hidden;}
+.card::after{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(212,175,55,.1),transparent 70%);pointer-events:none;}
+.section-wrap{max-width:600px;margin:0 auto;padding:0 16px;}
+.prize-amount{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;}
+.stat{text-align:center;padding:12px;background:var(--surface2);border-radius:12px;}
+.stat .n{font-size:1.3rem;font-weight:700;color:var(--gold);}
+.stat .l{font-size:.7rem;color:var(--muted);margin-top:3px;}
 
-  /* ─── MAIN / HOME ─── */
-  #home-screen { min-height: 100vh; padding-bottom: 60px; }
+/* ORANGE BANNER */
+.orange-card{background:linear-gradient(135deg,rgba(255,107,53,.12),rgba(255,107,53,.04));border:1px solid rgba(255,107,53,.25);border-radius:18px;padding:18px 20px;display:flex;gap:14px;align-items:center;margin:20px 0;}
+.orange-num{font-family:'Playfair Display',serif;font-size:1.3rem;letter-spacing:2px;color:var(--orange);}
 
-  /* Hero */
-  .hero {
-    text-align: center; padding: 60px 24px 40px;
-    position: relative;
-  }
-  .jackpot-label {
-    display: inline-block;
-    background: rgba(212,175,55,0.1); border: 1px solid var(--border);
-    border-radius: 100px; padding: 6px 18px;
-    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 2px;
-    color: var(--gold); margin-bottom: 20px;
-  }
-  .hero-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 900;
-    line-height: 1.1; margin-bottom: 16px;
-  }
-  .hero-title em {
-    font-style: italic;
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .hero-sub { color: var(--text-muted); font-size: 1rem; max-width: 420px; margin: 0 auto 32px; line-height: 1.6; }
+/* CTA */
+.cta-wrap{text-align:center;padding:8px 0 20px;}
+.btn-cta{display:inline-block;padding:17px 48px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--bg);border-radius:100px;border:none;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;transition:all .25s;animation:pulse-btn 2.8s ease-in-out infinite;letter-spacing:.3px;}
+@keyframes pulse-btn{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.4);}50%{box-shadow:0 0 0 16px rgba(212,175,55,0);}}
+.btn-cta:hover{transform:scale(1.04);}
 
-  /* Prize card */
-  .prize-card {
-    max-width: 560px; margin: 0 auto 40px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px; padding: 28px 32px;
-    box-shadow: 0 0 60px rgba(212,175,55,0.05);
-    position: relative; overflow: hidden;
-  }
-  .prize-card::after {
-    content: ''; position: absolute;
-    top: 0; right: 0; width: 200px; height: 200px;
-    background: radial-gradient(circle, rgba(212,175,55,0.12), transparent 70%);
-    pointer-events: none;
-  }
-  .prize-row { display: flex; justify-content: space-between; align-items: center; }
-  .prize-amount {
-    font-family: 'Playfair Display', serif;
-    font-size: 3rem; font-weight: 900;
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    line-height: 1;
-  }
-  .prize-detail { text-align: right; }
-  .prize-detail .label { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
-  .prize-detail .value { font-size: 1.1rem; font-weight: 600; margin-top: 4px; }
-  .divider { height: 1px; background: var(--border); margin: 20px 0; }
-  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .stat { text-align: center; }
-  .stat .n { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
-  .stat .l { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+/* PARTICIPANTS */
+.part-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.part-item{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;animation:slideIn .3s ease-out;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.part-item:hover{border-color:var(--border);}
+.part-avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--bg);flex-shrink:0;}
+.part-info{flex:1;}
+.part-name{font-size:.88rem;font-weight:600;}
+.part-phone{font-size:.75rem;color:var(--muted);margin-top:2px;}
+.ticket-tag{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.25);border-radius:20px;padding:3px 10px;font-size:.7rem;color:var(--gold);font-weight:600;white-space:nowrap;}
 
-  /* Orange info banner */
-  .orange-banner {
-    max-width: 560px; margin: 0 auto 32px;
-    background: linear-gradient(135deg, rgba(255,107,53,0.15), rgba(255,107,53,0.05));
-    border: 1px solid rgba(255,107,53,0.3);
-    border-radius: 16px; padding: 18px 22px;
-    display: flex; align-items: center; gap: 14px;
-  }
-  .orange-icon { font-size: 1.8rem; flex-shrink: 0; }
-  .orange-info .title { font-weight: 600; color: var(--orange); margin-bottom: 3px; }
-  .orange-info .num { font-family: 'Playfair Display', serif; font-size: 1.2rem; letter-spacing: 2px; }
-  .orange-info .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+/* MODAL */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:36px 28px;width:100%;max-width:420px;box-shadow:0 40px 80px rgba(0,0,0,.7);animation:modalPop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes modalPop{from{opacity:0;transform:scale(.88) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;}
+.close-btn{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--muted);font-size:1rem;line-height:1;}
+.steps{display:flex;gap:5px;margin-bottom:20px;}
+.step-d{height:3px;border-radius:2px;flex:1;background:var(--border2);transition:background .3s;}
+.step-d.on{background:var(--gold);}
+.info-box{background:rgba(212,175,55,.06);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:.83rem;line-height:1.7;color:var(--muted);margin-bottom:18px;}
+.info-box strong{color:var(--gold);}
 
-  /* Participate button */
-  .cta-wrap { text-align: center; padding: 0 24px; }
-  .btn-big {
-    display: inline-block; padding: 18px 48px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-    color: var(--bg); border-radius: 100px; border: none;
-    font-family: inherit; font-size: 1.05rem; font-weight: 700;
-    cursor: pointer; transition: all 0.25s;
-    letter-spacing: 0.5px;
-    box-shadow: 0 0 0 0 rgba(212,175,55,0.4);
-    animation: pulse-cta 2.5s ease-in-out infinite;
-  }
-  @keyframes pulse-cta {
-    0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,0.4); }
-    50% { box-shadow: 0 0 0 14px rgba(212,175,55,0); }
-  }
-  .btn-big:hover { transform: scale(1.04); }
+/* ADMIN */
+.admin-content{max-width:700px;margin:0 auto;padding:28px 16px 60px;}
+.admin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px;}
+@media(min-width:500px){.admin-grid{grid-template-columns:repeat(4,1fr);}}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 16px;}
+.stat-card .label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.stat-card .val{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--gold);}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;}
+.table-head-bar{padding:14px 18px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.88rem;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:10px 14px;text-align:left;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border2);}
+.tbl td{padding:12px 14px;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.03);}
+.tbl tr:last-child td{border-bottom:none;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600;}
+.badge-ok{background:rgba(46,204,113,.15);color:var(--green);}
+.badge-wait{background:rgba(255,165,0,.15);color:orange;}
+.badge-win{background:rgba(212,175,55,.2);color:var(--gold);}
 
-  /* Participants list */
-  .section { max-width: 640px; margin: 48px auto 0; padding: 0 20px; }
-  .section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem; font-weight: 700; margin-bottom: 6px;
-  }
-  .section-sub { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px; }
-  .part-list { display: flex; flex-direction: column; gap: 10px; }
-  .part-item {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 14px 18px;
-    display: flex; align-items: center; gap: 14px;
-    transition: border-color 0.2s;
-    animation: slideIn 0.3s ease-out;
-  }
-  @keyframes slideIn { from { opacity:0; transform: translateY(-10px); } to { opacity:1; transform: translateY(0); } }
-  .part-item:hover { border-color: rgba(212,175,55,0.4); }
-  .part-num {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 0.8rem; color: var(--bg); flex-shrink: 0;
-  }
-  .part-info { flex: 1; }
-  .part-email { font-size: 0.9rem; font-weight: 500; }
-  .part-phone { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
-  .part-date { font-size: 0.72rem; color: var(--text-muted); text-align: right; }
-  .ticket-badge {
-    background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.3);
-    border-radius: 20px; padding: 4px 10px;
-    font-size: 0.72rem; color: var(--gold); font-weight: 600;
-  }
+/* DRAW */
+.draw-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px;}
+.draw-card h3{font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:8px;}
+.winner-box{display:none;text-align:center;padding:20px;background:rgba(212,175,55,.07);border-radius:14px;margin-top:16px;animation:popIn .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{opacity:0;transform:scale(.8);}to{opacity:1;transform:scale(1);}}
+.winner-box.show{display:block;}
+.winner-name{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--gold);margin:8px 0 4px;}
 
-  /* ─── PARTICIPATE MODAL ─── */
-  .modal-overlay {
-    position: fixed; inset: 0; z-index: 200;
-    background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
-    display: none; align-items: center; justify-content: center;
-    padding: 20px;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 24px; padding: 40px 36px;
-    width: 100%; max-width: 440px;
-    box-shadow: 0 40px 80px rgba(0,0,0,0.7);
-    animation: modalIn 0.3s cubic-bezier(.34,1.56,.64,1);
-  }
-  @keyframes modalIn { from { opacity:0; transform: scale(0.9) translateY(20px); } to { opacity:1; transform: scale(1) translateY(0); } }
-  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
-  .modal-sub { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 28px; line-height: 1.6; }
-  .modal-close {
-    position: absolute; top: 0; right: 0;
-    /* relative to modal */
-    float: right; cursor: pointer;
-    color: var(--text-muted); font-size: 1.4rem; line-height: 1;
-    background: none; border: none; margin-bottom: 12px;
-  }
-  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
-  .close-btn {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 10px; cursor: pointer;
-    color: var(--text-muted); font-size: 1rem; line-height: 1;
-  }
-  .step-indicator {
-    display: flex; gap: 6px; margin-bottom: 24px;
-  }
-  .step-dot {
-    height: 3px; border-radius: 2px; flex: 1;
-    background: var(--border); transition: background 0.3s;
-  }
-  .step-dot.done { background: var(--gold); }
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:16px;z-index:999;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:14px 18px;max-width:300px;width:92%;box-shadow:0 16px 48px rgba(0,0,0,.6);display:flex;gap:10px;align-items:flex-start;transform:translateX(400px);transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+.toast.show{transform:translateX(0);}
+.toast-t{font-weight:600;font-size:.88rem;margin-bottom:2px;}
+.toast-b{font-size:.75rem;color:var(--muted);line-height:1.5;}
 
-  .info-box {
-    background: rgba(212,175,55,0.06); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
-    font-size: 0.85rem; line-height: 1.6; color: var(--text-muted);
-  }
-  .info-box strong { color: var(--gold); }
+/* NOTIF BADGE */
+.notif-badge{position:absolute;top:-4px;right:-4px;width:10px;height:10px;background:var(--red);border-radius:50%;border:2px solid var(--bg);animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
 
-  /* Admin notification badge */
-  .notif-dot {
-    width: 9px; height: 9px; background: var(--red);
-    border-radius: 50%; position: absolute; top: -2px; right: -2px;
-    border: 2px solid var(--bg);
-    animation: blink 1.5s ease-in-out infinite;
-  }
-  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
-  .notif-wrap { position: relative; display: inline-block; }
+/* PROGRESS BAR */
+.progress-wrap{background:var(--surface2);border-radius:100px;height:6px;margin-top:12px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));border-radius:100px;transition:width .6s ease;}
 
-  /* ─── ADMIN SCREEN ─── */
-  #admin-screen { min-height: 100vh; }
-  .admin-content { max-width: 760px; margin: 0 auto; padding: 32px 20px; }
-  .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: gap; gap: 12px; }
-  .admin-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; }
-  .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
-  .admin-stat-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 20px;
-  }
-  .admin-stat-card .label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
-  .admin-stat-card .value { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--gold); }
-  .table-wrap {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; overflow: hidden; margin-bottom: 24px;
-  }
-  .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
-  table { width: 100%; border-collapse: collapse; }
-  th { padding: 12px 16px; text-align: left; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
-  td { padding: 13px 16px; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
-  tr:last-child td { border-bottom: none; }
-  .status-badge {
-    display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
-  }
-  .status-verified { background: rgba(39,174,96,0.15); color: var(--green); }
-  .status-pending { background: rgba(255,165,0,0.15); color: orange; }
+/* CONFETTI */
+#confetti-canvas{position:fixed;inset:0;z-index:500;pointer-events:none;display:none;}
 
-  /* WINNER DRAW */
-  .draw-section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
-  .draw-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 16px; }
-  .wheel-container { text-align: center; margin: 20px 0; }
-  .draw-btn {
-    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-    color: var(--bg); border: none; border-radius: 12px; padding: 14px 32px;
-    font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
-    transition: all 0.2s;
-  }
-  .draw-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,175,55,0.3); }
-  .winner-reveal {
-    display: none; text-align: center; padding: 20px;
-    background: rgba(212,175,55,0.08); border-radius: 12px; margin-top: 16px;
-    animation: revealAnim 0.5s cubic-bezier(.34,1.56,.64,1);
-  }
-  @keyframes revealAnim { from { opacity:0; transform: scale(0.8); } to { opacity:1; transform: scale(1); } }
-  .winner-reveal.show { display: block; }
-  .winner-crown { font-size: 2.5rem; }
-  .winner-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--gold); margin: 8px 0 4px; }
+/* SECTION TITLE */
+.sec-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin-bottom:4px;}
+.sec-sub{font-size:.8rem;color:var(--muted);margin-bottom:16px;}
 
-  /* ─── NOTIFICATION TOAST ─── */
-  .toast {
-    position: fixed; bottom: 24px; right: 24px; z-index: 999;
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 16px 20px;
-    max-width: 320px; width: 90%;
-    box-shadow: 0 16px 48px rgba(0,0,0,0.6);
-    display: flex; gap: 12px; align-items: flex-start;
-    transform: translateX(400px); transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
-  }
-  .toast.show { transform: translateX(0); }
-  .toast-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
-  .toast-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 3px; }
-  .toast-body { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty .ico{font-size:2.8rem;margin-bottom:12px;}
 
-  /* Admin indicator */
-  .admin-link {
-    font-size: 0.78rem; color: var(--text-muted); cursor: pointer;
-    text-decoration: underline; text-underline-offset: 3px;
-    background: none; border: none; font-family: inherit;
-    display: block; text-align: center; margin-top: 14px;
-  }
+/* LOADING */
+.loading-spinner{width:20px;height:20px;border:2px solid rgba(212,175,55,.3);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;margin-right:8px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
 
-  /* Empty state */
-  .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
-  .empty-state .emoji { font-size: 3rem; margin-bottom: 14px; }
-  .empty-state p { font-size: 0.9rem; }
+/* USER BADGE */
+.user-badge{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:40px;padding:5px 12px 5px 5px;border:1px solid var(--border2);font-size:.8rem;cursor:pointer;}
+.avatar{width:28px;height:28px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--bg);}
 
-  /* Confetti canvas */
-  #confetti-canvas {
-    position: fixed; inset: 0; z-index: 500;
-    pointer-events: none; display: none;
-  }
+/* DIVIDER */
+.divider{height:1px;background:var(--border2);margin:18px 0;}
+
+/* CONFIG SECTION */
+.config-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px;}
+
+/* MY TICKET */
+.my-ticket-card{background:linear-gradient(135deg,rgba(212,175,55,.15),rgba(212,175,55,.05));border:1px solid var(--border);border-radius:18px;padding:20px;margin:20px 0;display:none;}
+.my-ticket-card.show{display:block;}
+.ticket-big{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--gold);}
+
+/* HISTORY */
+.history-item{background:var(--surface2);border-radius:10px;padding:10px 14px;font-size:.78rem;color:var(--muted);margin-bottom:6px;border-left:3px solid var(--gold);}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-wrap input{width:100%;padding:10px 14px 10px 36px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:inherit;font-size:.85rem;outline:none;}
+.search-wrap input:focus{border-color:var(--border);}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;}
+
+/* TABS NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,8,16,.95);backdrop-filter:blur(16px);border-top:1px solid var(--border2);display:flex;z-index:50;padding:6px 0 10px;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;cursor:pointer;color:var(--muted);font-size:.65rem;transition:color .2s;background:none;border:none;font-family:inherit;}
+.nav-item.active,.nav-item:hover{color:var(--gold);}
+.nav-icon{font-size:1.3rem;}
+
+/* SUB SCREENS */
+.sub-screen{display:none;}
+.sub-screen.active{display:block;}
+#home-screen .main-content{padding-bottom:80px;}
+
+/* RULES */
+.rules-list{list-style:none;}
+.rules-list li{padding:12px 16px;background:var(--surface);border-radius:12px;margin-bottom:8px;font-size:.85rem;line-height:1.6;border-left:3px solid var(--gold);color:var(--muted);}
+.rules-list li strong{color:var(--text);}
+
+/* CHAT / SUPPORT */
+.support-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;text-align:center;}
 </style>
 </head>
 <body>
 
-<div class="bg-orbs">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-</div>
-
-<!-- TOAST NOTIFICATION -->
-<div class="toast" id="toast">
-  <div class="toast-icon" id="toast-icon">🔔</div>
-  <div>
-    <div class="toast-title" id="toast-title">Notification</div>
-    <div class="toast-body" id="toast-body"></div>
-  </div>
-</div>
-
-<!-- CONFETTI -->
 <canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast"><div id="toast-ico" style="font-size:1.3rem;flex-shrink:0">🔔</div><div><div class="toast-t" id="toast-t"></div><div class="toast-b" id="toast-b"></div></div></div>
 
-<!-- ══════════════════ AUTH SCREEN ══════════════════ -->
+<!-- ═══════════════ AUTH ═══════════════ -->
 <div class="screen active" id="auth-screen">
   <div class="auth-card">
     <div class="auth-logo">TombolaGold</div>
     <div class="auth-sub">✨ Tentez votre chance, gagnez gros</div>
-
-    <div class="auth-tabs">
-      <button class="auth-tab active" onclick="switchTab('login')">Connexion</button>
-      <button class="auth-tab" onclick="switchTab('register')">Inscription</button>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Connexion</button>
+      <button class="tab" onclick="switchTab('register')">Inscription</button>
     </div>
 
-    <!-- LOGIN FORM -->
+    <!-- LOGIN -->
     <div id="login-form">
-      <div class="field">
-        <label>Adresse email</label>
-        <input type="email" id="login-email" placeholder="votre@email.com">
-      </div>
-      <div class="field">
-        <label>Mot de passe</label>
-        <input type="password" id="login-pass" placeholder="••••••••">
-      </div>
-      <div class="err-msg" id="login-err">Email ou mot de passe incorrect</div>
-      <button class="btn" onclick="doLogin()">Se connecter →</button>
-      <button class="admin-link" onclick="openAdminLogin()">Accès administrateur</button>
+      <div class="field"><label>Email</label><input type="email" id="l-email" placeholder="votre@email.com"></div>
+      <div class="field"><label>Mot de passe</label><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="err" id="l-err">Email ou mot de passe incorrect</div>
+      <button class="btn" id="login-btn" onclick="doLogin()">Se connecter →</button>
+      <button class="admin-link" onclick="openAdminModal()">🔐 Accès administrateur</button>
     </div>
 
-    <!-- REGISTER FORM -->
+    <!-- REGISTER -->
     <div id="register-form" style="display:none">
-      <div class="field">
-        <label>Nom complet</label>
-        <input type="text" id="reg-name" placeholder="Prénom Nom">
+      <div class="field"><label>Nom complet</label><input type="text" id="r-name" placeholder="Prénom Nom"></div>
+      <div class="field"><label>Email</label><input type="email" id="r-email" placeholder="votre@email.com"></div>
+      <div class="field"><label>Numéro Orange Money</label><input type="tel" id="r-phone" placeholder="07X XXX XX XX"></div>
+      <div class="field"><label>Pays</label>
+        <select id="r-country">
+          <option value="CI">🇨🇮 Côte d'Ivoire</option>
+          <option value="SN">🇸🇳 Sénégal</option>
+          <option value="ML">🇲🇱 Mali</option>
+          <option value="BF">🇧🇫 Burkina Faso</option>
+          <option value="GN">🇬🇳 Guinée</option>
+          <option value="CM">🇨🇲 Cameroun</option>
+          <option value="OTHER">🌍 Autre</option>
+        </select>
       </div>
-      <div class="field">
-        <label>Adresse email</label>
-        <input type="email" id="reg-email" placeholder="votre@email.com">
-      </div>
-      <div class="field">
-        <label>Numéro Orange Money</label>
-        <input type="tel" id="reg-phone" placeholder="07X XXX XX XX">
-      </div>
-      <div class="field">
-        <label>Mot de passe</label>
-        <input type="password" id="reg-pass" placeholder="Minimum 6 caractères">
-      </div>
-      <div class="err-msg" id="reg-err"></div>
-      <div class="success-msg" id="reg-success">Compte créé ! Vous pouvez vous connecter.</div>
-      <button class="btn" onclick="doRegister()">Créer mon compte →</button>
+      <div class="field"><label>Mot de passe</label><input type="password" id="r-pass" placeholder="Min. 6 caractères"></div>
+      <div class="err" id="r-err"></div>
+      <div class="suc" id="r-suc">✅ Compte créé ! Vous pouvez vous connecter.</div>
+      <button class="btn" id="reg-btn" onclick="doRegister()">Créer mon compte →</button>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════ HOME SCREEN ══════════════════ -->
+<!-- ═══════════════ HOME ═══════════════ -->
 <div class="screen" id="home-screen">
-  <!-- Top bar -->
   <div class="topbar">
-    <div class="logo">Tombola<span>Gold</span></div>
-    <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo">TombolaGold</div>
+    <div style="position:relative">
       <div class="user-badge" onclick="logout()">
-        <div class="avatar" id="user-avatar">?</div>
-        <span id="user-name-badge">Utilisateur</span>
-        <span style="color:var(--text-muted)">↗</span>
+        <div class="avatar" id="user-av">?</div>
+        <span id="user-nm">Utilisateur</span>
       </div>
     </div>
   </div>
 
-  <!-- HERO -->
-  <div class="hero">
-    <div class="jackpot-label">🎰 Tombola en cours</div>
-    <h1 class="hero-title">Gagnez le <em>jackpot</em><br>de la semaine</h1>
-    <p class="hero-sub">Déposez votre mise sur Orange Money, enregistrez votre numéro et tentez votre chance !</p>
-  </div>
+  <div class="main-content">
+    <!-- SUB NAV -->
+    <div class="bottom-nav">
+      <button class="nav-item active" id="nav-home" onclick="showSub('sub-home')"><span class="nav-icon">🏠</span>Accueil</button>
+      <button class="nav-item" id="nav-ticket" onclick="showSub('sub-ticket')"><span class="nav-icon">🎟️</span>Mon Ticket</button>
+      <button class="nav-item" id="nav-parts" onclick="showSub('sub-parts')"><span class="nav-icon">👥</span>Participants</button>
+      <button class="nav-item" id="nav-rules" onclick="showSub('sub-rules')"><span class="nav-icon">📋</span>Règles</button>
+    </div>
 
-  <!-- PRIZE CARD -->
-  <div class="prize-card" style="max-width:560px;margin:0 auto 28px">
-    <div class="prize-row">
-      <div>
-        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px">Jackpot Total</div>
-        <div class="prize-amount" id="jackpot-display">0 FCFA</div>
+    <!-- SUB: HOME -->
+    <div class="sub-screen active" id="sub-home">
+      <div class="hero">
+        <div class="pill">🎰 Tombola en cours</div>
+        <h1>Gagnez le <em>jackpot</em><br>de la semaine</h1>
+        <p>Déposez sur Orange Money, confirmez votre participation et tentez votre chance !</p>
+        <!-- COUNTDOWN -->
+        <div class="countdown" id="countdown">
+          <div class="cd-block"><div class="cd-num" id="cd-d">00</div><div class="cd-label">Jours</div></div>
+          <div class="cd-block"><div class="cd-num" id="cd-h">00</div><div class="cd-label">Heures</div></div>
+          <div class="cd-block"><div class="cd-num" id="cd-m">00</div><div class="cd-label">Min</div></div>
+          <div class="cd-block"><div class="cd-num" id="cd-s">00</div><div class="cd-label">Sec</div></div>
+        </div>
       </div>
-      <div class="prize-detail">
-        <div class="label">Prix du ticket</div>
-        <div class="value">500 FCFA</div>
+
+      <div class="section-wrap">
+        <!-- PRIZE CARD -->
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px">Jackpot Total (70%)</div>
+              <div class="prize-amount" id="jackpot-val">0 FCFA</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:.72rem;color:var(--muted)">Prix ticket</div>
+              <div style="font-size:1.1rem;font-weight:700;color:var(--gold);margin-top:4px" id="price-display">500 FCFA</div>
+            </div>
+          </div>
+          <!-- PROGRESS -->
+          <div style="margin-top:14px">
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:6px">
+              <span>Progression</span>
+              <span id="progress-label">0 / 100 tickets</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat"><div class="n" id="s-parts">0</div><div class="l">Participants</div></div>
+            <div class="stat"><div class="n" id="s-tickets">0</div><div class="l">Tickets</div></div>
+            <div class="stat"><div class="n" id="s-tirage">—</div><div class="l">Tirage</div></div>
+          </div>
+        </div>
+
+        <!-- ORANGE CARD -->
+        <div class="orange-card">
+          <div style="font-size:1.8rem;flex-shrink:0">🟠</div>
+          <div>
+            <div style="font-weight:600;color:var(--orange);margin-bottom:3px">Dépôt Orange Money</div>
+            <div class="orange-num" id="orange-num-display">07 XX XX XX XX</div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:4px">Envoyez 500 FCFA · Mettez votre email en commentaire</div>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-wrap">
+          <button class="btn-cta" onclick="openParticipateModal()">🎟️ Participer maintenant</button>
+        </div>
+
+        <!-- LATEST WINNERS -->
+        <div style="margin-top:28px">
+          <div class="sec-title">🏆 Derniers gagnants</div>
+          <div class="sec-sub">Historique des tirages précédents</div>
+          <div id="winners-list">
+            <div class="empty"><div class="ico">🎯</div><p>Aucun tirage encore effectué</p></div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="divider"></div>
-    <div class="stats-row">
-      <div class="stat">
-        <div class="n" id="stat-parts">0</div>
-        <div class="l">Participants</div>
-      </div>
-      <div class="stat">
-        <div class="n" id="stat-tickets">0</div>
-        <div class="l">Tickets vendus</div>
-      </div>
-      <div class="stat">
-        <div class="n" id="stat-tirage">⏳</div>
-        <div class="l">Tirage</div>
+
+    <!-- SUB: MON TICKET -->
+    <div class="sub-screen" id="sub-ticket">
+      <div class="section-wrap" style="padding-top:28px">
+        <div class="sec-title">🎟️ Mon Ticket</div>
+        <div class="sec-sub">Votre participation à la tombola en cours</div>
+
+        <div class="my-ticket-card" id="my-ticket-card">
+          <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px">Numéro de ticket</div>
+          <div class="ticket-big" id="my-ticket-num">—</div>
+          <div class="divider"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.82rem">
+            <div><div style="color:var(--muted);margin-bottom:4px">Nom</div><div id="my-ticket-name" style="font-weight:600">—</div></div>
+            <div><div style="color:var(--muted);margin-bottom:4px">Téléphone</div><div id="my-ticket-phone" style="font-weight:600">—</div></div>
+            <div><div style="color:var(--muted);margin-bottom:4px">Date</div><div id="my-ticket-date" style="font-weight:600">—</div></div>
+            <div><div style="color:var(--muted);margin-bottom:4px">Statut</div><div id="my-ticket-status">—</div></div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:.78rem;color:var(--muted);text-align:center">Conservez ce numéro précieusement 🔒</div>
+        </div>
+
+        <div id="no-ticket-msg" style="margin-top:20px">
+          <div class="empty"><div class="ico">🎫</div><p>Vous ne participez pas encore à cette tombola.</p></div>
+          <div class="cta-wrap"><button class="btn-cta" onclick="openParticipateModal()">🎟️ Participer maintenant</button></div>
+        </div>
+
+        <!-- HISTORIQUE PARTICIPATIONS -->
+        <div style="margin-top:28px">
+          <div class="sec-title">📜 Historique</div>
+          <div class="sec-sub">Vos participations passées</div>
+          <div id="history-list"><div class="empty"><div class="ico">📂</div><p>Aucun historique</p></div></div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- ORANGE MONEY INFO -->
-  <div class="orange-banner" style="max-width:560px;margin:0 auto 28px">
-    <div class="orange-icon">🟠</div>
-    <div class="orange-info">
-      <div class="title">Dépôt via Orange Money</div>
-      <div class="num" id="orange-number-display">07 XX XX XX XX</div>
-      <div class="hint">Envoyez 500 FCFA minimum · Ajoutez votre email en commentaire</div>
+    <!-- SUB: PARTICIPANTS -->
+    <div class="sub-screen" id="sub-parts">
+      <div class="section-wrap" style="padding-top:28px">
+        <div class="sec-title">👥 Participants</div>
+        <div class="sec-sub">Tous les participants inscrits</div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Rechercher un participant..." oninput="filterParticipants(this.value)">
+        </div>
+        <div class="part-list" id="part-list-main">
+          <div class="empty"><div class="ico">🎯</div><p>Soyez le premier à participer !</p></div>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <!-- CTA -->
-  <div class="cta-wrap">
-    <button class="btn-big" onclick="openParticipateModal()">🎟️ Participer maintenant</button>
-  </div>
-
-  <!-- PARTICIPANTS LIST -->
-  <div class="section">
-    <div class="section-title">Participants inscrits</div>
-    <div class="section-sub">Chaque participant a son numéro de ticket unique.</div>
-    <div class="part-list" id="part-list">
-      <div class="empty-state">
-        <div class="emoji">🎯</div>
-        <p>Soyez le premier à participer !</p>
+    <!-- SUB: RÈGLES -->
+    <div class="sub-screen" id="sub-rules">
+      <div class="section-wrap" style="padding-top:28px">
+        <div class="sec-title">📋 Règles & Transparence</div>
+        <div class="sec-sub">Comment fonctionne TombolaGold</div>
+        <ul class="rules-list">
+          <li><strong>Inscription obligatoire</strong> — Chaque participant doit créer un compte avec son email personnel avant de participer.</li>
+          <li><strong>Un ticket par personne</strong> — Chaque compte ne peut obtenir qu'un seul ticket par tombola.</li>
+          <li><strong>Dépôt Orange Money</strong> — Le paiement se fait en envoyant le montant du ticket au numéro Orange Money affiché.</li>
+          <li><strong>Tirage aléatoire sécurisé</strong> — Le tirage utilise <code>crypto.getRandomValues()</code>, une méthode cryptographiquement sécurisée. Impossible à manipuler.</li>
+          <li><strong>Jackpot = 70% des revenus</strong> — 70% des dépôts constituent le jackpot. Le reste couvre les frais d'organisation.</li>
+          <li><strong>Notification immédiate</strong> — Le gagnant est notifié par l'administrateur via son numéro Orange Money.</li>
+          <li><strong>Transparence totale</strong> — La liste de tous les participants est visible publiquement (noms masqués).</li>
+        </ul>
+        <div class="support-card" style="margin-top:20px">
+          <div style="font-size:2rem;margin-bottom:8px">💬</div>
+          <div style="font-weight:600;margin-bottom:4px">Besoin d'aide ?</div>
+          <div style="font-size:.82rem;color:var(--muted)">Contactez l'administrateur via Orange Money au numéro affiché.</div>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════ ADMIN SCREEN ══════════════════ -->
+<!-- ═══════════════ ADMIN ═══════════════ -->
 <div class="screen" id="admin-screen">
   <div class="topbar">
-    <div class="logo">Admin <span style="font-size:0.8rem;color:var(--gold)">Panel</span></div>
-    <button class="btn-outline" style="width:auto;padding:8px 18px;font-size:0.85rem" onclick="logout()">Déconnexion</button>
+    <div class="logo" style="font-size:1.1rem">Admin <span style="color:var(--gold);font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:400">Panel</span></div>
+    <button class="btn-ghost btn" style="width:auto;padding:8px 16px;font-size:.8rem;margin:0" onclick="logout()">Déconnexion</button>
   </div>
-
   <div class="admin-content">
-    <div class="admin-header">
-      <div class="admin-title">Tableau de bord 📊</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="draw-btn" onclick="openDrawSetup()">⚙️ Configurer</button>
-        <button class="draw-btn" onclick="doDraw()">🎲 Tirer le gagnant</button>
-      </div>
-    </div>
-
     <!-- STATS -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem">Tableau de bord 📊</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" style="width:auto;padding:9px 16px;font-size:.82rem;margin:0" onclick="toggleConfig()">⚙️ Config</button>
+        <button class="btn" style="width:auto;padding:9px 16px;font-size:.82rem;margin:0" onclick="doDraw()">🎲 Tirer</button>
+        <button class="btn" style="width:auto;padding:9px 16px;font-size:.82rem;margin:0" onclick="exportCSV()">📥 Export</button>
+      </div>
+    </div>
+
     <div class="admin-grid">
-      <div class="admin-stat-card">
-        <div class="label">Total Participants</div>
-        <div class="value" id="admin-total">0</div>
-      </div>
-      <div class="admin-stat-card">
-        <div class="label">Revenus (FCFA)</div>
-        <div class="value" id="admin-revenue">0</div>
-      </div>
-      <div class="admin-stat-card">
-        <div class="label">Tickets vendus</div>
-        <div class="value" id="admin-tickets">0</div>
-      </div>
-      <div class="admin-stat-card">
-        <div class="label">Jackpot (70%)</div>
-        <div class="value" id="admin-jackpot">0</div>
+      <div class="stat-card"><div class="label">Participants</div><div class="val" id="a-parts">0</div></div>
+      <div class="stat-card"><div class="label">Revenus FCFA</div><div class="val" id="a-rev">0</div></div>
+      <div class="stat-card"><div class="label">Tickets</div><div class="val" id="a-tix">0</div></div>
+      <div class="stat-card"><div class="label">Jackpot</div><div class="val" id="a-jack">0</div></div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="draw-card" id="notif-card" style="display:none">
+      <h3>🔔 Nouvelles inscriptions</h3>
+      <div id="notif-list"></div>
+    </div>
+
+    <!-- DRAW -->
+    <div class="draw-card">
+      <h3>🎰 Tirage au sort sécurisé</h3>
+      <p style="font-size:.82rem;color:var(--muted);margin:8px 0 16px">Algorithme cryptographique · 100% impossible à manipuler</p>
+      <button class="btn" style="margin:0" onclick="doDraw()" id="draw-btn">🎲 Lancer le tirage</button>
+      <div class="winner-box" id="winner-box">
+        <div style="font-size:2.5rem">👑</div>
+        <div class="winner-name" id="w-name"></div>
+        <div style="color:var(--muted);font-size:.82rem" id="w-phone"></div>
+        <div style="color:var(--gold);font-size:.82rem;margin-top:6px" id="w-ticket"></div>
       </div>
     </div>
 
-    <!-- DRAW RESULT -->
-    <div class="draw-section">
-      <div class="draw-title">🎰 Zone de tirage au sort</div>
-      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px">Le tirage est 100% aléatoire et cryptographiquement sécurisé. Impossible à manipuler.</p>
-      <button class="draw-btn" onclick="doDraw()" id="draw-main-btn">🎲 Lancer le tirage</button>
-      <div class="winner-reveal" id="winner-reveal">
-        <div class="winner-crown">👑</div>
-        <div class="winner-name" id="winner-name"></div>
-        <div style="color:var(--text-muted);font-size:0.85rem" id="winner-phone"></div>
-        <div style="color:var(--gold);font-size:0.85rem;margin-top:6px" id="winner-ticket"></div>
-      </div>
+    <!-- CONFIG -->
+    <div class="config-section" id="config-section" style="display:none">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:16px">⚙️ Configuration</h3>
+      <div class="field"><label>Numéro Orange Money</label><input type="tel" id="cfg-orange" placeholder="07X XXX XX XX"></div>
+      <div class="field"><label>Prix du ticket (FCFA)</label><input type="number" id="cfg-price" value="500"></div>
+      <div class="field"><label>Objectif tickets</label><input type="number" id="cfg-goal" value="100"></div>
+      <div class="field"><label>Date de tirage</label><input type="date" id="cfg-date"></div>
+      <div class="field"><label>Nom de la tombola</label><input type="text" id="cfg-name" placeholder="Tombola de Avril 2025"></div>
+      <button class="btn" style="margin:0" onclick="saveConfig()">💾 Enregistrer</button>
     </div>
 
-    <!-- PARTICIPANTS TABLE -->
-    <div class="table-wrap">
-      <div class="table-header">
+    <!-- SEARCH ADMIN -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Rechercher un participant..." oninput="adminFilterParts(this.value)">
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      <div class="table-head-bar">
         <span>Liste des participants</span>
-        <span style="font-size:0.8rem;color:var(--text-muted)" id="admin-count-label">0 entrée(s)</span>
+        <span style="font-size:.75rem;color:var(--muted)" id="a-count">0 entrée(s)</span>
       </div>
       <div style="overflow-x:auto">
-        <table>
-          <thead>
-            <tr>
-              <th>#Ticket</th>
-              <th>Nom</th>
-              <th>Email</th>
-              <th>Téléphone</th>
-              <th>Date</th>
-              <th>Statut</th>
-            </tr>
-          </thead>
-          <tbody id="admin-table-body">
-          </tbody>
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Nom</th><th>Téléphone</th><th>Pays</th><th>Date</th><th>Statut</th><th>Action</th></tr></thead>
+          <tbody id="admin-tbody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- CONFIG SECTION -->
-    <div class="draw-section" id="config-section" style="display:none">
-      <div class="draw-title">⚙️ Configuration de la tombola</div>
-      <div class="field" style="margin-bottom:12px">
-        <label>Numéro Orange Money (admin)</label>
-        <input type="tel" id="config-orange" placeholder="07X XXX XX XX" value="">
-      </div>
-      <div class="field" style="margin-bottom:12px">
-        <label>Prix du ticket (FCFA)</label>
-        <input type="number" id="config-price" placeholder="500" value="500">
-      </div>
-      <div class="field" style="margin-bottom:16px">
-        <label>Date de tirage</label>
-        <input type="date" id="config-date" value="">
-      </div>
-      <button class="draw-btn" onclick="saveConfig()">💾 Enregistrer</button>
+    <!-- WINNERS HISTORY -->
+    <div class="config-section">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:12px">🏆 Historique des gagnants</h3>
+      <div id="winners-history"><div style="color:var(--muted);font-size:.82rem">Aucun tirage encore effectué</div></div>
     </div>
 
-    <!-- RESET -->
-    <div style="text-align:center;margin-top:20px">
-      <button onclick="resetTombola()" style="background:none;border:1px solid var(--red);color:var(--red);border-radius:10px;padding:10px 20px;cursor:pointer;font-family:inherit;font-size:0.85rem">🗑️ Réinitialiser la tombola</button>
+    <!-- DANGER ZONE -->
+    <div style="text-align:center;margin-top:24px">
+      <button onclick="resetTombola()" style="background:none;border:1px solid var(--red);color:var(--red);border-radius:10px;padding:10px 20px;cursor:pointer;font-family:inherit;font-size:.82rem">🗑️ Réinitialiser la tombola</button>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════ PARTICIPATE MODAL ══════════════════ -->
-<div class="modal-overlay" id="modal">
+<!-- ═══════════════ MODALS ═══════════════ -->
+<!-- PARTICIPATE -->
+<div class="overlay" id="modal-participate">
   <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">🎟️ Participer</div>
-      <button class="close-btn" onclick="closeModal()">✕</button>
+    <div class="modal-head"><div class="modal-title">🎟️ Participer</div><button class="close-btn" onclick="closeModal('modal-participate')">✕</button></div>
+    <div class="steps"><div class="step-d on" id="ps1"></div><div class="step-d" id="ps2"></div></div>
+    <div id="p-step1">
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px;line-height:1.6">Confirmez votre participation en entrant votre numéro Orange Money utilisé pour le dépôt.</p>
+      <div class="info-box">💰 Envoyez <strong id="modal-price">500 FCFA</strong> au numéro :<br><strong id="modal-orange" style="font-size:1.1rem;letter-spacing:2px">07 XX XX XX XX</strong><br><small>Puis revenez ici confirmer votre ticket.</small></div>
+      <div class="field"><label>Votre numéro Orange Money</label><input type="tel" id="p-phone" placeholder="07X XXX XX XX" maxlength="15"></div>
+      <div class="err" id="p-err"></div>
+      <button class="btn" onclick="participateStep2()">Confirmer →</button>
     </div>
-    <div class="step-indicator">
-      <div class="step-dot done" id="step1"></div>
-      <div class="step-dot" id="step2"></div>
-    </div>
-
-    <!-- STEP 1 -->
-    <div id="modal-step1">
-      <p class="modal-sub">Confirmez votre participation en entrant votre numéro Orange Money utilisé pour le dépôt.</p>
-
-      <div class="info-box">
-        💰 Envoyez <strong>500 FCFA</strong> minimum au numéro<br>
-        <strong id="modal-orange-num" style="font-size:1.1rem;letter-spacing:2px">07 XX XX XX XX</strong><br>
-        <small>Puis revenez ici confirmer votre ticket.</small>
-      </div>
-
-      <div class="field">
-        <label>Votre numéro Orange Money</label>
-        <input type="tel" id="modal-phone" placeholder="07X XXX XX XX" maxlength="15">
-      </div>
-      <div class="err-msg" id="modal-err"></div>
-      <button class="btn" onclick="modalStep2()">Confirmer le dépôt →</button>
-    </div>
-
-    <!-- STEP 2 -->
-    <div id="modal-step2" style="display:none">
-      <p class="modal-sub">Parfait ! Votre ticket est en cours d'attribution.</p>
-      <div style="text-align:center;padding:20px 0">
+    <div id="p-step2" style="display:none">
+      <div style="text-align:center;padding:16px 0">
         <div style="font-size:3rem;margin-bottom:12px">🎟️</div>
-        <div style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold)" id="ticket-number"></div>
-        <div style="color:var(--text-muted);font-size:0.85rem;margin-top:6px">Votre numéro de ticket</div>
+        <div style="font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--gold)" id="new-ticket-num"></div>
+        <div style="color:var(--muted);font-size:.82rem;margin-top:6px">Votre numéro de ticket</div>
       </div>
-      <div class="info-box">
-        ✅ Votre participation est <strong>enregistrée</strong>.<br>
-        Conservez votre numéro de ticket : <strong id="ticket-copy"></strong>
-      </div>
-      <button class="btn" onclick="closeModal()">Fermer</button>
+      <div class="info-box">✅ Participation <strong>enregistrée</strong> avec succès !<br>Notez votre ticket : <strong id="new-ticket-copy"></strong></div>
+      <button class="btn" onclick="closeModal('modal-participate')">Fermer</button>
     </div>
   </div>
 </div>
 
-<!-- ADMIN LOGIN MODAL -->
-<div class="modal-overlay" id="admin-modal">
+<!-- ADMIN LOGIN -->
+<div class="overlay" id="modal-admin">
   <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">🔐 Accès Admin</div>
-      <button class="close-btn" onclick="document.getElementById('admin-modal').classList.remove('open')">✕</button>
-    </div>
-    <div class="field">
-      <label>Email admin</label>
-      <input type="email" id="admin-email-input" placeholder="admin@tombola.com">
-    </div>
-    <div class="field">
-      <label>Mot de passe</label>
-      <input type="password" id="admin-pass-input" placeholder="••••••••">
-    </div>
-    <div class="err-msg" id="admin-login-err">Identifiants incorrects</div>
+    <div class="modal-head"><div class="modal-title">🔐 Accès Admin</div><button class="close-btn" onclick="closeModal('modal-admin')">✕</button></div>
+    <div class="field"><label>Email</label><input type="email" id="a-email" placeholder="admin@tombola.com"></div>
+    <div class="field"><label>Mot de passe</label><input type="password" id="a-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()"></div>
+    <div class="err" id="a-err">Identifiants incorrects</div>
     <button class="btn" onclick="doAdminLogin()">Accéder au panel →</button>
   </div>
 </div>
 
+<!-- VERIFY PARTICIPANT (admin) -->
+<div class="overlay" id="modal-verify">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">✅ Vérifier paiement</div><button class="close-btn" onclick="closeModal('modal-verify')">✕</button></div>
+    <div id="verify-content"></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn" id="verify-confirm-btn" onclick="confirmVerify()">✅ Confirmer paiement</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-verify')">Annuler</button>
+    </div>
+  </div>
+</div>
+
 <script>
-// ══════════════════════════════════════════════
-//  DATA STORE (localStorage — simulates backend)
-// ══════════════════════════════════════════════
-const ADMIN_CREDS = { email: 'admin@tombola.com', pass: 'Admin2024!' };
+// ═══════════════════════════════════════════════════
+//  STORAGE — Uses artifact persistent storage API
+// ═══════════════════════════════════════════════════
+const ADMIN = { email: 'admin@tombola.com', pass: 'Admin2024!' };
+let currentUser = null;
+let allParticipants = [];
+let appConfig = {};
+let winnersHistory = [];
+let pendingVerifyId = null;
 
-function getData(key, def) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; }
-}
-function setData(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+// LocalStorage helpers (shared via same domain/browser)
+function gd(k, d) { try { return JSON.parse(localStorage.getItem('tg_' + k)) ?? d; } catch { return d; } }
+function sd(k, v) { localStorage.setItem('tg_' + k, JSON.stringify(v)); }
 
-// Init config if needed
-if (!getData('tombola_config', null)) {
-  setData('tombola_config', {
-    orange_number: '07 00 00 00 00',
-    ticket_price: 500,
-    draw_date: '',
-  });
-}
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+window.onload = async () => {
+  // Load data
+  allParticipants = gd('participants', []);
+  appConfig = gd('config', { orange_number: '07 00 00 00 00', ticket_price: 500, goal: 100, draw_date: '', name: 'Tombola en cours' });
+  winnersHistory = gd('winners', []);
 
-// ══════════════════════════════════════════════
-//  CURRENT USER
-// ══════════════════════════════════════════════
-let currentUser = getData('tombola_session', null);
-
-window.onload = () => {
+  currentUser = gd('session', null);
   if (currentUser) {
-    if (currentUser.role === 'admin') showScreen('admin-screen');
-    else { showScreen('home-screen'); renderHome(); }
+    if (currentUser.role === 'admin') { showScreen('admin-screen'); renderAdmin(); }
+    else { showScreen('home-screen'); renderHome(); startCountdown(); }
   } else {
     showScreen('auth-screen');
   }
 };
 
-// ══════════════════════════════════════════════
-//  SCREEN MANAGEMENT
-// ══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+//  SCREEN / SUB
+// ═══════════════════════════════════════════════════
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if (id === 'admin-screen') renderAdmin();
+}
+function showSub(id) {
+  document.querySelectorAll('.sub-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const map = { 'sub-home': 'nav-home', 'sub-ticket': 'nav-ticket', 'sub-parts': 'nav-parts', 'sub-rules': 'nav-rules' };
+  document.getElementById(map[id])?.classList.add('active');
+  if (id === 'sub-parts') renderParticipantsList();
+  if (id === 'sub-ticket') renderMyTicket();
 }
 
-// ══════════════════════════════════════════════
-//  AUTH LOGIC
-// ══════════════════════════════════════════════
-function switchTab(tab) {
-  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register')));
-  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
-  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+// ═══════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((x, i) => x.classList.toggle('active', (t === 'login' ? i === 0 : i === 1)));
+  document.getElementById('login-form').style.display = t === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = t === 'register' ? 'block' : 'none';
 }
 
 function doRegister() {
-  const name = v('reg-name'), email = v('reg-email'), phone = v('reg-phone'), pass = v('reg-pass');
-  const err = document.getElementById('reg-err'), suc = document.getElementById('reg-success');
+  const name = v('r-name'), email = v('r-email'), phone = v('r-phone'), pass = v('r-pass'), country = v('r-country');
+  const err = document.getElementById('r-err'), suc = document.getElementById('r-suc');
   err.classList.remove('show'); suc.classList.remove('show');
-
-  if (!name || !email || !phone || !pass) return showErr(err, 'Veuillez remplir tous les champs.');
-  if (pass.length < 6) return showErr(err, 'Mot de passe trop court (min. 6 caractères).');
+  if (!name || !email || !phone || !pass) return showErr(err, 'Remplissez tous les champs.');
   if (!email.includes('@')) return showErr(err, 'Email invalide.');
-  if (!/^[0-9\s]{8,}$/.test(phone.replace(/\s/g,''))) return showErr(err, 'Numéro de téléphone invalide.');
-
-  const users = getData('tombola_users', {});
-  const key = email.toLowerCase();
-  if (users[key]) return showErr(err, 'Cet email est déjà enregistré.');
-
-  users[key] = { name, email, phone, pass: btoa(pass), createdAt: new Date().toISOString() };
-  setData('tombola_users', users);
+  if (pass.length < 6) return showErr(err, 'Mot de passe trop court (min. 6 caractères).');
+  if (phone.replace(/\s/g, '').length < 8) return showErr(err, 'Numéro de téléphone invalide.');
+  const users = gd('users', {});
+  if (users[email.toLowerCase()]) return showErr(err, 'Cet email est déjà utilisé.');
+  users[email.toLowerCase()] = { name, email, phone, country, pass: btoa(pass), createdAt: new Date().toISOString() };
+  sd('users', users);
   suc.classList.add('show');
-  setTimeout(() => switchTab('login'), 1500);
+  setTimeout(() => switchTab('login'), 1600);
 }
 
 function doLogin() {
-  const email = v('login-email'), pass = v('login-pass');
-  const err = document.getElementById('login-err');
+  const email = v('l-email'), pass = v('l-pass');
+  const err = document.getElementById('l-err');
   err.classList.remove('show');
-
-  const users = getData('tombola_users', {});
-  const user = users[email.toLowerCase()];
-  if (!user || atob(user.pass) !== pass) return err.classList.add('show');
-
-  currentUser = { ...user, role: 'user' };
-  setData('tombola_session', currentUser);
-  showScreen('home-screen');
-  renderHome();
-  showToast('🎉', 'Bienvenue !', `Bonjour ${user.name.split(' ')[0]} !`);
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="loading-spinner"></span>Connexion...';
+  setTimeout(() => {
+    const users = gd('users', {});
+    const user = users[email.toLowerCase()];
+    if (!user || atob(user.pass) !== pass) {
+      err.classList.add('show');
+      btn.disabled = false; btn.innerHTML = 'Se connecter →';
+      return;
+    }
+    currentUser = { ...user, role: 'user' };
+    sd('session', currentUser);
+    btn.disabled = false; btn.innerHTML = 'Se connecter →';
+    showScreen('home-screen');
+    renderHome(); startCountdown();
+    showToast('🎉', 'Bienvenue !', `Bonjour ${user.name.split(' ')[0]} !`);
+  }, 600);
 }
 
-function openAdminLogin() { document.getElementById('admin-modal').classList.add('open'); }
+function openAdminModal() { document.getElementById('modal-admin').classList.add('open'); }
 
 function doAdminLogin() {
-  const email = v('admin-email-input'), pass = v('admin-pass-input');
-  const err = document.getElementById('admin-login-err');
+  const email = v('a-email'), pass = v('a-pass');
+  const err = document.getElementById('a-err');
   err.classList.remove('show');
-
-  if (email !== ADMIN_CREDS.email || pass !== ADMIN_CREDS.pass) return err.classList.add('show');
-
+  if (email !== ADMIN.email || pass !== ADMIN.pass) return err.classList.add('show');
   currentUser = { name: 'Administrateur', email, role: 'admin' };
-  setData('tombola_session', currentUser);
-  document.getElementById('admin-modal').classList.remove('open');
+  sd('session', currentUser);
+  closeModal('modal-admin');
   showScreen('admin-screen');
+  renderAdmin();
   showToast('🔐', 'Connecté', 'Accès administrateur accordé');
 }
 
 function logout() {
-  localStorage.removeItem('tombola_session');
+  localStorage.removeItem('tg_session');
   currentUser = null;
   showScreen('auth-screen');
 }
 
-// ══════════════════════════════════════════════
-//  HOME / PARTICIPANT LOGIC
-// ══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+//  HOME RENDER
+// ═══════════════════════════════════════════════════
 function renderHome() {
-  const cfg = getData('tombola_config', {});
-  const parts = getData('tombola_participants', []);
+  allParticipants = gd('participants', []);
+  appConfig = gd('config', appConfig);
+  winnersHistory = gd('winners', []);
 
-  // Update user badge
   if (currentUser) {
-    document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
-    document.getElementById('user-name-badge').textContent = currentUser.name.split(' ')[0];
+    document.getElementById('user-av').textContent = currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('user-nm').textContent = currentUser.name.split(' ')[0];
   }
 
-  // Orange number
-  const num = cfg.orange_number || '07 XX XX XX XX';
-  document.getElementById('orange-number-display').textContent = num;
-  document.getElementById('modal-orange-num').textContent = num;
+  // Config display
+  const num = appConfig.orange_number || '07 XX XX XX XX';
+  document.getElementById('orange-num-display').textContent = num;
+  document.getElementById('modal-orange').textContent = num;
+  document.getElementById('modal-price').textContent = fmtNum(appConfig.ticket_price || 500) + ' FCFA';
+  document.getElementById('price-display').textContent = fmtNum(appConfig.ticket_price || 500) + ' FCFA';
 
   // Stats
-  const total = parts.reduce((s, p) => s + (p.tickets || 1), 0);
-  document.getElementById('stat-parts').textContent = parts.length;
-  document.getElementById('stat-tickets').textContent = total;
-  document.getElementById('jackpot-display').textContent = formatNum(Math.floor(total * (cfg.ticket_price || 500) * 0.7)) + ' FCFA';
-  document.getElementById('stat-tirage').textContent = cfg.draw_date ? formatDate(cfg.draw_date) : '⏳';
+  const total = allParticipants.reduce((s, p) => s + (p.tickets || 1), 0);
+  const jackpot = Math.floor(total * (appConfig.ticket_price || 500) * 0.7);
+  const goal = appConfig.goal || 100;
+  document.getElementById('jackpot-val').textContent = fmtNum(jackpot) + ' FCFA';
+  document.getElementById('s-parts').textContent = allParticipants.length;
+  document.getElementById('s-tickets').textContent = total;
+  document.getElementById('s-tirage').textContent = appConfig.draw_date ? fmtDate(appConfig.draw_date) : '—';
+  document.getElementById('progress-label').textContent = `${total} / ${goal} tickets`;
+  document.getElementById('progress-bar').style.width = Math.min(100, (total / goal) * 100) + '%';
 
-  // List
-  const list = document.getElementById('part-list');
+  // Winners
+  const wl = document.getElementById('winners-list');
+  if (winnersHistory.length === 0) {
+    wl.innerHTML = '<div class="empty"><div class="ico">🎯</div><p>Aucun tirage encore effectué</p></div>';
+  } else {
+    wl.innerHTML = winnersHistory.slice(0, 3).map(w => `
+      <div class="history-item">🏆 <strong>${maskName(w.name)}</strong> — Ticket <strong>#${w.ticket}</strong> — ${fmtNum(w.amount || 0)} FCFA · ${timeAgo(w.date)}</div>
+    `).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  PARTICIPANTS LIST
+// ═══════════════════════════════════════════════════
+let filterQuery = '';
+function renderParticipantsList(query = filterQuery) {
+  filterQuery = query;
+  allParticipants = gd('participants', []);
+  const list = document.getElementById('part-list-main');
+  let parts = [...allParticipants].reverse();
+  if (query) parts = parts.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.phone.includes(query));
   if (parts.length === 0) {
-    list.innerHTML = '<div class="empty-state"><div class="emoji">🎯</div><p>Soyez le premier à participer !</p></div>';
+    list.innerHTML = '<div class="empty"><div class="ico">🎯</div><p>Aucun participant trouvé</p></div>';
     return;
   }
-  list.innerHTML = [...parts].reverse().map((p, i) => `
+  list.innerHTML = parts.map((p, i) => `
     <div class="part-item">
-      <div class="part-num">${p.ticket}</div>
+      <div class="part-avatar">${p.name.charAt(0).toUpperCase()}</div>
       <div class="part-info">
-        <div class="part-email">${maskEmail(p.email)}</div>
-        <div class="part-phone">${maskPhone(p.phone)}</div>
+        <div class="part-name">${maskName(p.name)}</div>
+        <div class="part-phone">${maskPhone(p.phone)} · ${p.country || '🌍'}</div>
       </div>
       <div style="text-align:right">
-        <div class="ticket-badge">#${p.ticket}</div>
-        <div class="part-date" style="margin-top:5px">${timeAgo(p.date)}</div>
+        <div class="ticket-tag">#${p.ticket}</div>
+        <div style="font-size:.68rem;color:var(--muted);margin-top:4px">${timeAgo(p.date)}</div>
       </div>
     </div>
   `).join('');
 }
+function filterParticipants(q) { renderParticipantsList(q); }
 
-function openParticipateModal() {
-  document.getElementById('modal-step1').style.display = 'block';
-  document.getElementById('modal-step2').style.display = 'none';
-  document.getElementById('step1').classList.add('done');
-  document.getElementById('step2').classList.remove('done');
-  document.getElementById('modal-err').classList.remove('show');
-  document.getElementById('modal-phone').value = currentUser?.phone || '';
-  document.getElementById('modal').classList.add('open');
+// ═══════════════════════════════════════════════════
+//  MY TICKET
+// ═══════════════════════════════════════════════════
+function renderMyTicket() {
+  allParticipants = gd('participants', []);
+  const myPart = allParticipants.find(p => p.email === currentUser?.email);
+  const card = document.getElementById('my-ticket-card');
+  const noMsg = document.getElementById('no-ticket-msg');
+  if (myPart) {
+    card.classList.add('show'); noMsg.style.display = 'none';
+    document.getElementById('my-ticket-num').textContent = '#' + myPart.ticket;
+    document.getElementById('my-ticket-name').textContent = myPart.name;
+    document.getElementById('my-ticket-phone').textContent = myPart.phone;
+    document.getElementById('my-ticket-date').textContent = new Date(myPart.date).toLocaleDateString('fr-FR');
+    document.getElementById('my-ticket-status').innerHTML = myPart.status === 'verified'
+      ? '<span class="badge badge-ok">✓ Vérifié</span>'
+      : '<span class="badge badge-wait">⏳ En attente</span>';
+  } else {
+    card.classList.remove('show'); noMsg.style.display = 'block';
+  }
+  // History
+  const wins = winnersHistory.filter(w => w.email === currentUser?.email);
+  const hl = document.getElementById('history-list');
+  if (wins.length === 0) {
+    hl.innerHTML = '<div class="empty"><div class="ico">📂</div><p>Aucun historique</p></div>';
+  } else {
+    hl.innerHTML = wins.map(w => `<div class="history-item">🏆 Gagnant · Ticket #${w.ticket} · ${fmtNum(w.amount || 0)} FCFA · ${timeAgo(w.date)}</div>`).join('');
+  }
 }
 
-function closeModal() { document.getElementById('modal').classList.remove('open'); }
+// ═══════════════════════════════════════════════════
+//  PARTICIPATE MODAL
+// ═══════════════════════════════════════════════════
+function openParticipateModal() {
+  allParticipants = gd('participants', []);
+  const already = allParticipants.find(p => p.email === currentUser?.email);
+  if (already) { showToast('ℹ️', 'Déjà inscrit', `Votre ticket : #${already.ticket}`); return; }
+  document.getElementById('p-step1').style.display = 'block';
+  document.getElementById('p-step2').style.display = 'none';
+  document.getElementById('ps1').classList.add('on');
+  document.getElementById('ps2').classList.remove('on');
+  document.getElementById('p-err').classList.remove('show');
+  document.getElementById('p-phone').value = currentUser?.phone || '';
+  document.getElementById('modal-participate').classList.add('open');
+}
 
-function modalStep2() {
-  const phone = v('modal-phone');
-  const err = document.getElementById('modal-err');
+function participateStep2() {
+  const phone = v('p-phone');
+  const err = document.getElementById('p-err');
   err.classList.remove('show');
+  if (!phone || phone.replace(/\s/g,'').length < 8) { err.textContent = 'Numéro invalide.'; return err.classList.add('show'); }
 
-  if (!phone || phone.replace(/\s/g,'').length < 8) {
-    err.textContent = 'Entrez un numéro valide.';
-    return err.classList.add('show');
-  }
+  allParticipants = gd('participants', []);
+  const already = allParticipants.find(p => p.email === currentUser.email);
+  if (already) { err.textContent = `Vous participez déjà (#${already.ticket}).`; return err.classList.add('show'); }
 
-  // Check if already participated
-  const parts = getData('tombola_participants', []);
-  const already = parts.find(p => p.email === currentUser.email);
-  if (already) {
-    err.textContent = `Vous participez déjà avec le ticket #${already.ticket}.`;
-    return err.classList.add('show');
-  }
-
-  // Generate ticket
-  const ticket = generateTicket(parts.length);
+  const ticket = genTicket(allParticipants.length);
   const entry = {
+    id: Date.now().toString(),
     email: currentUser.email,
     name: currentUser.name,
-    phone: phone,
+    phone,
+    country: currentUser.country || '—',
     ticket,
     tickets: 1,
     date: new Date().toISOString(),
     status: 'pending'
   };
+  allParticipants.push(entry);
+  sd('participants', allParticipants);
 
-  parts.push(entry);
-  setData('tombola_participants', parts);
+  // Admin notif
+  const notifs = gd('notifs', []);
+  notifs.unshift({ ...entry, seen: false });
+  sd('notifs', notifs);
 
-  // Show ticket
-  document.getElementById('ticket-number').textContent = `#${ticket}`;
-  document.getElementById('ticket-copy').textContent = `#${ticket}`;
-  document.getElementById('step2').classList.add('done');
-  document.getElementById('modal-step1').style.display = 'none';
-  document.getElementById('modal-step2').style.display = 'block';
-
-  // "Admin notification"
-  addAdminNotif(entry);
-  setTimeout(() => showToast('🔔', 'Admin notifié', `Nouveau participant : ${currentUser.name}`), 600);
+  // UI update
+  document.getElementById('new-ticket-num').textContent = '#' + ticket;
+  document.getElementById('new-ticket-copy').textContent = '#' + ticket;
+  document.getElementById('ps2').classList.add('on');
+  document.getElementById('p-step1').style.display = 'none';
+  document.getElementById('p-step2').style.display = 'block';
 
   renderHome();
+  showToast('🎟️', 'Participation enregistrée !', `Votre ticket : #${ticket}`);
 }
 
-function generateTicket(count) {
-  const n = count + 1;
-  return String(n).padStart(4, '0') + '-' + Math.random().toString(36).substr(2,4).toUpperCase();
-}
-
-function addAdminNotif(entry) {
-  const notifs = getData('tombola_notifs', []);
-  notifs.unshift({ ...entry, seen: false });
-  setData('tombola_notifs', notifs);
-}
-
-// ══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 //  ADMIN
-// ══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+let adminFilter = '';
 function renderAdmin() {
-  const parts = getData('tombola_participants', []);
-  const cfg = getData('tombola_config', {});
-  const price = cfg.ticket_price || 500;
-  const totalTickets = parts.reduce((s, p) => s + (p.tickets || 1), 0);
-  const revenue = totalTickets * price;
-  const jackpot = Math.floor(revenue * 0.7);
+  allParticipants = gd('participants', []);
+  appConfig = gd('config', appConfig);
+  winnersHistory = gd('winners', []);
+  const notifs = gd('notifs', []).filter(n => !n.seen);
 
-  document.getElementById('admin-total').textContent = parts.length;
-  document.getElementById('admin-revenue').textContent = formatNum(revenue);
-  document.getElementById('admin-tickets').textContent = totalTickets;
-  document.getElementById('admin-jackpot').textContent = formatNum(jackpot);
-  document.getElementById('admin-count-label').textContent = `${parts.length} entrée(s)`;
+  const price = appConfig.ticket_price || 500;
+  const total = allParticipants.reduce((s, p) => s + (p.tickets || 1), 0);
+  const rev = total * price;
+  const jack = Math.floor(rev * 0.7);
 
-  // Config inputs
-  document.getElementById('config-orange').value = cfg.orange_number || '';
-  document.getElementById('config-price').value = cfg.ticket_price || 500;
-  document.getElementById('config-date').value = cfg.draw_date || '';
+  document.getElementById('a-parts').textContent = allParticipants.length;
+  document.getElementById('a-rev').textContent = fmtNum(rev);
+  document.getElementById('a-tix').textContent = total;
+  document.getElementById('a-jack').textContent = fmtNum(jack);
+  document.getElementById('a-count').textContent = allParticipants.length + ' entrée(s)';
+
+  // Config fields
+  document.getElementById('cfg-orange').value = appConfig.orange_number || '';
+  document.getElementById('cfg-price').value = appConfig.ticket_price || 500;
+  document.getElementById('cfg-goal').value = appConfig.goal || 100;
+  document.getElementById('cfg-date').value = appConfig.draw_date || '';
+  document.getElementById('cfg-name').value = appConfig.name || '';
+
+  // Notifications
+  const nc = document.getElementById('notif-card');
+  const nl = document.getElementById('notif-list');
+  if (notifs.length > 0) {
+    nc.style.display = 'block';
+    nl.innerHTML = notifs.slice(0, 5).map(n => `
+      <div style="background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.82rem;border-left:3px solid var(--orange)">
+        🆕 <strong>${n.name}</strong> — ${n.phone} — Ticket <strong>#${n.ticket}</strong> — ${timeAgo(n.date)}
+      </div>
+    `).join('');
+  } else {
+    nc.style.display = 'none';
+  }
 
   // Table
-  const tbody = document.getElementById('admin-table-body');
+  renderAdminTable(adminFilter);
+
+  // Winners history
+  const wh = document.getElementById('winners-history');
+  if (winnersHistory.length === 0) {
+    wh.innerHTML = '<div style="color:var(--muted);font-size:.82rem">Aucun tirage encore effectué</div>';
+  } else {
+    wh.innerHTML = winnersHistory.map(w => `
+      <div class="history-item">👑 <strong>${w.name}</strong> · #${w.ticket} · ${fmtNum(w.amount || 0)} FCFA · ${timeAgo(w.date)}</div>
+    `).join('');
+  }
+}
+
+function renderAdminTable(query = '') {
+  let parts = [...allParticipants].reverse();
+  if (query) parts = parts.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.phone.includes(query) || p.email.includes(query));
+  const tbody = document.getElementById('admin-tbody');
   if (parts.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px">Aucun participant encore</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px">Aucun participant</td></tr>';
     return;
   }
-  tbody.innerHTML = [...parts].reverse().map(p => `
+  tbody.innerHTML = parts.map(p => `
     <tr>
-      <td><span class="ticket-badge">#${p.ticket}</span></td>
-      <td>${p.name}</td>
-      <td style="color:var(--text-muted)">${p.email}</td>
+      <td><span class="ticket-tag">#${p.ticket}</span></td>
+      <td style="font-weight:600">${p.name}</td>
       <td>${p.phone}</td>
-      <td style="color:var(--text-muted)">${new Date(p.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
-      <td><span class="status-badge ${p.status==='verified'?'status-verified':'status-pending'}">${p.status==='verified'?'✓ Vérifié':'⏳ Attente'}</span></td>
+      <td>${p.country || '—'}</td>
+      <td style="color:var(--muted);font-size:.75rem">${new Date(p.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
+      <td><span class="badge ${p.status==='verified'?'badge-ok':p.status==='winner'?'badge-win':'badge-wait'}">${p.status==='verified'?'✓ Vérifié':p.status==='winner'?'🏆 Gagnant':'⏳ Attente'}</span></td>
+      <td>
+        ${p.status === 'pending' ? `<button onclick="openVerify('${p.id}')" style="background:none;border:1px solid var(--green);color:var(--green);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.7rem;font-family:inherit">✓ Vérifier</button>` : '—'}
+      </td>
     </tr>
   `).join('');
 }
+function adminFilterParts(q) { adminFilter = q; renderAdminTable(q); }
 
-function openDrawSetup() {
+function openVerify(id) {
+  pendingVerifyId = id;
+  const p = allParticipants.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('verify-content').innerHTML = `
+    <div class="info-box">
+      <strong>Nom :</strong> ${p.name}<br>
+      <strong>Téléphone :</strong> ${p.phone}<br>
+      <strong>Email :</strong> ${p.email}<br>
+      <strong>Ticket :</strong> #${p.ticket}<br>
+      <strong>Date :</strong> ${new Date(p.date).toLocaleString('fr-FR')}
+    </div>
+    <p style="font-size:.83rem;color:var(--muted)">Confirmez que ce participant a bien effectué son dépôt Orange Money.</p>
+  `;
+  document.getElementById('modal-verify').classList.add('open');
+}
+function confirmVerify() {
+  const idx = allParticipants.findIndex(p => p.id === pendingVerifyId);
+  if (idx === -1) return;
+  allParticipants[idx].status = 'verified';
+  sd('participants', allParticipants);
+  closeModal('modal-verify');
+  renderAdmin();
+  showToast('✅', 'Vérifié', `${allParticipants[idx].name} — paiement confirmé`);
+}
+
+function toggleConfig() {
   const s = document.getElementById('config-section');
   s.style.display = s.style.display === 'none' ? 'block' : 'none';
 }
 
 function saveConfig() {
-  const cfg = {
-    orange_number: v('config-orange'),
-    ticket_price: parseInt(v('config-price')) || 500,
-    draw_date: v('config-date'),
+  appConfig = {
+    orange_number: v('cfg-orange'),
+    ticket_price: parseInt(v('cfg-price')) || 500,
+    goal: parseInt(v('cfg-goal')) || 100,
+    draw_date: v('cfg-date'),
+    name: v('cfg-name') || 'Tombola en cours',
   };
-  setData('tombola_config', cfg);
-  showToast('💾', 'Configuration sauvegardée', 'Les paramètres ont été mis à jour.');
+  sd('config', appConfig);
   document.getElementById('config-section').style.display = 'none';
   renderAdmin();
+  showToast('💾', 'Sauvegardé', 'Configuration mise à jour');
 }
 
 function doDraw() {
-  const parts = getData('tombola_participants', []);
-  if (parts.length === 0) {
-    showToast('⚠️', 'Impossible', 'Aucun participant enregistré.');
-    return;
-  }
+  const verified = allParticipants.filter(p => p.status === 'verified' || p.status === 'pending');
+  if (verified.length === 0) { showToast('⚠️', 'Impossible', 'Aucun participant enregistré'); return; }
+  if (!confirm(`Lancer le tirage parmi ${verified.length} participants ? Cette action est définitive.`)) return;
 
-  // Cryptographically fair random
+  // Crypto random
   const arr = new Uint32Array(1);
   crypto.getRandomValues(arr);
-  const idx = arr[0] % parts.length;
-  const winner = parts[idx];
+  const idx = arr[0] % verified.length;
+  const winner = verified[idx];
 
-  document.getElementById('winner-name').textContent = winner.name;
-  document.getElementById('winner-phone').textContent = winner.phone + ' · ' + winner.email;
-  document.getElementById('winner-ticket').textContent = `Ticket gagnant : #${winner.ticket}`;
-  document.getElementById('winner-reveal').classList.add('show');
+  // Update status
+  const wi = allParticipants.findIndex(p => p.id === winner.id);
+  if (wi !== -1) allParticipants[wi].status = 'winner';
+  sd('participants', allParticipants);
+
+  // Save to history
+  const totalTickets = allParticipants.reduce((s, p) => s + (p.tickets || 1), 0);
+  const jackpot = Math.floor(totalTickets * (appConfig.ticket_price || 500) * 0.7);
+  winnersHistory.unshift({ ...winner, amount: jackpot, date: new Date().toISOString() });
+  sd('winners', winnersHistory);
+
+  // Mark notifs as seen
+  const notifs = gd('notifs', []).map(n => ({ ...n, seen: true }));
+  sd('notifs', notifs);
+
+  // Show
+  document.getElementById('w-name').textContent = winner.name;
+  document.getElementById('w-phone').textContent = winner.phone + ' · ' + winner.email;
+  document.getElementById('w-ticket').textContent = 'Ticket gagnant : #' + winner.ticket;
+  document.getElementById('winner-box').classList.add('show');
 
   launchConfetti();
-  showToast('🏆', 'Gagnant tiré !', `${winner.name} — Ticket #${winner.ticket}`);
+  renderAdmin();
+  showToast('🏆', 'Gagnant tiré !', `${winner.name} — #${winner.ticket}`);
+}
+
+function exportCSV() {
+  const parts = gd('participants', []);
+  if (parts.length === 0) { showToast('⚠️', 'Vide', 'Aucun participant à exporter'); return; }
+  const rows = [['Ticket', 'Nom', 'Email', 'Téléphone', 'Pays', 'Date', 'Statut']];
+  parts.forEach(p => rows.push([p.ticket, p.name, p.email, p.phone, p.country || '', p.date, p.status]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'tombola_participants.csv'; a.click();
+  showToast('📥', 'Export CSV', 'Fichier téléchargé');
 }
 
 function resetTombola() {
-  if (!confirm('Réinitialiser TOUS les participants ? Cette action est irréversible.')) return;
-  localStorage.removeItem('tombola_participants');
-  localStorage.removeItem('tombola_notifs');
-  document.getElementById('winner-reveal').classList.remove('show');
+  if (!confirm('⚠️ Réinitialiser TOUS les participants ? IRRÉVERSIBLE.')) return;
+  if (!confirm('Êtes-vous vraiment sûr ? Toutes les données seront effacées.')) return;
+  localStorage.removeItem('tg_participants');
+  localStorage.removeItem('tg_notifs');
+  allParticipants = [];
+  document.getElementById('winner-box').classList.remove('show');
   renderAdmin();
-  showToast('🗑️', 'Réinitialisé', 'La tombola a été réinitialisée.');
+  showToast('🗑️', 'Réinitialisé', 'Tombola réinitialisée');
 }
 
-// ══════════════════════════════════════════════
-//  CONFETTI
-// ══════════════════════════════════════════════
-function launchConfetti() {
-  const canvas = document.getElementById('confetti-canvas');
-  canvas.style.display = 'block';
-  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-  const ctx = canvas.getContext('2d');
-  const pieces = Array.from({length:150}, () => ({
-    x: Math.random()*canvas.width, y: -20,
-    w: Math.random()*10+4, h: Math.random()*6+3,
-    r: Math.random()*360,
-    dx: (Math.random()-0.5)*4, dy: Math.random()*4+2,
-    dr: (Math.random()-0.5)*8,
-    c: ['#D4AF37','#F5D882','#FF6B35','#27AE60','#E74C3C'][Math.floor(Math.random()*5)]
-  }));
-  let frame = 0;
-  function step() {
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    pieces.forEach(p => {
-      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180);
-      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
-      p.x+=p.dx; p.y+=p.dy; p.r+=p.dr;
-    });
-    frame++;
-    if (frame < 180) requestAnimationFrame(step);
-    else { ctx.clearRect(0,0,canvas.width,canvas.height); canvas.style.display='none'; }
+// ═══════════════════════════════════════════════════
+//  COUNTDOWN
+// ═══════════════════════════════════════════════════
+function startCountdown() {
+  function update() {
+    const cfg = gd('config', {});
+    if (!cfg.draw_date) { document.getElementById('countdown').style.display = 'none'; return; }
+    const diff = new Date(cfg.draw_date + 'T20:00:00') - Date.now();
+    if (diff <= 0) { document.getElementById('cd-d').textContent = '00'; document.getElementById('cd-h').textContent = '00'; document.getElementById('cd-m').textContent = '00'; document.getElementById('cd-s').textContent = '00'; return; }
+    document.getElementById('cd-d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+    document.getElementById('cd-h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+    document.getElementById('cd-m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    document.getElementById('cd-s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
   }
-  step();
+  update(); setInterval(update, 1000);
 }
 
-// ══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════════════
+function launchConfetti() {
+  const c = document.getElementById('confetti-canvas');
+  c.style.display = 'block'; c.width = innerWidth; c.height = innerHeight;
+  const ctx = c.getContext('2d');
+  const colors = ['#D4AF37','#F5D882','#FF6B35','#2ECC71','#E74C3C','#3498DB'];
+  const pieces = Array.from({length: 160}, () => ({
+    x: Math.random() * c.width, y: -20,
+    w: Math.random() * 10 + 4, h: Math.random() * 6 + 3,
+    r: Math.random() * 360, dx: (Math.random() - 0.5) * 4,
+    dy: Math.random() * 4 + 2, dr: (Math.random() - 0.5) * 8,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let f = 0;
+  (function step() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    pieces.forEach(p => {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI / 180);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+      p.x += p.dx; p.y += p.dy; p.r += p.dr;
+    });
+    if (++f < 200) requestAnimationFrame(step);
+    else { ctx.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; }
+  })();
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ═══════════════════════════════════════════════════
 //  TOAST
-// ══════════════════════════════════════════════
-function showToast(icon, title, body) {
-  document.getElementById('toast-icon').textContent = icon;
-  document.getElementById('toast-title').textContent = title;
-  document.getElementById('toast-body').textContent = body;
+// ═══════════════════════════════════════════════════
+let toastTimer;
+function showToast(ico, title, body) {
+  document.getElementById('toast-ico').textContent = ico;
+  document.getElementById('toast-t').textContent = title;
+  document.getElementById('toast-b').textContent = body;
   const t = document.getElementById('toast');
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 4000);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4200);
 }
 
-// ══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 //  HELPERS
-// ══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
 function v(id) { return document.getElementById(id)?.value?.trim() || ''; }
 function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
-function formatNum(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-function formatDate(d) { return new Date(d).toLocaleDateString('fr-FR', {day:'2-digit',month:'short'}); }
-function maskEmail(e) { const [u,d] = e.split('@'); return u.slice(0,2)+'***@'+d; }
+function fmtNum(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function fmtDate(d) { return new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }); }
+function maskEmail(e) { const [u, d] = e.split('@'); return u.slice(0,2) + '***@' + d; }
 function maskPhone(p) { return p.replace(/(.{3})(.+)(.{2})/, '$1 *** $3'); }
+function maskName(n) { const parts = n.split(' '); return parts[0] + (parts[1] ? ' ' + parts[1].charAt(0) + '.' : ''); }
 function timeAgo(iso) {
-  const diff = (Date.now() - new Date(iso)) / 1000;
-  if (diff < 60) return 'À l\'instant';
-  if (diff < 3600) return `Il y a ${Math.floor(diff/60)} min`;
-  if (diff < 86400) return `Il y a ${Math.floor(diff/3600)} h`;
+  const d = (Date.now() - new Date(iso)) / 1000;
+  if (d < 60) return 'À l\'instant';
+  if (d < 3600) return `Il y a ${Math.floor(d/60)} min`;
+  if (d < 86400) return `Il y a ${Math.floor(d/3600)} h`;
   return new Date(iso).toLocaleDateString('fr-FR');
 }
+function genTicket(n) {
+  return String(n + 1).padStart(4, '0') + '-' + Math.random().toString(36).substr(2, 4).toUpperCase();
+}
+
+// Auto-refresh home every 30s (simulates real-time)
+setInterval(() => {
+  if (currentUser?.role !== 'admin' && document.getElementById('home-screen').classList.contains('active')) {
+    renderHome();
+    renderParticipantsList();
+  }
+  if (currentUser?.role === 'admin' && document.getElementById('admin-screen').classList.contains('active')) {
+    renderAdmin();
+  }
+}, 30000);
 </script>
 </body>
 </html>
